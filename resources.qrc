@@ -1,0 +1,12 @@
+<RCC>
+  <qresource prefix="/plugins/FeatureIterator">
+    <file>icon.png</file>
+    <file>btnBack.png</file>
+    <file>btnForward.png</file>
+    <file>btnRefresh.png</file>
+    <file>btnRemove.png</file>
+    <file>btnUndo.png</file>
+    <file>btnMemSelection.png</file>
+  </qresource>
+</RCC>
+
