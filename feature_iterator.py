@@ -21,9 +21,7 @@
  ***************************************************************************/
 """
 from __future__ import absolute_import
-from builtins import str
-from builtins import object
-from qgis.PyQt.QtCore import QSettings, QTranslator, qVersion, QCoreApplication, Qt
+from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt
 from qgis.PyQt.QtWidgets import QAction, QMessageBox, QComboBox, QToolBar
 from qgis.PyQt.QtGui import QIcon
 from qgis.gui import QgsMessageBar
@@ -34,10 +32,10 @@ from . import resources
 # Import the code for the DockWidget
 from .feature_iterator_dockwidget import FeatureIteratorDockWidget
 import os.path
-from qgis.core import *
+from qgis.core import Qgis, QgsExpression, QgsFeatureRequest, QgsMapLayer, QgsProject
 
 
-class FeatureIterator(object):
+class FeatureIterator:
     """QGIS Plugin Implementation."""
 
     def __init__(self, iface):
@@ -65,8 +63,7 @@ class FeatureIterator(object):
             self.translator = QTranslator()
             self.translator.load(locale_path)
 
-            if qVersion() > '4.3.3':
-                QCoreApplication.installTranslator(self.translator)
+            QCoreApplication.installTranslator(self.translator)
 
         # Declare instance attributes
         self.actions = []
@@ -92,7 +89,7 @@ class FeatureIterator(object):
         self.itIndex = 0
         self.undoFeat = []
         self.undoFeatIndex = []
-        self.undoLayerName = NULL
+        self.undoLayerName = None
         self.layers = []
         self.memorizedSelectedFeatures = []
 
@@ -261,7 +258,7 @@ class FeatureIterator(object):
             # dockwidget may not exist if:
             #    first run of plugin
             #    removed on close (see self.onClosePlugin method)
-            if self.dockwidget == None:
+            if self.dockwidget is None:
                 # Create the dockwidget (after translation) and keep reference
                 self.dockwidget = FeatureIteratorDockWidget()
 				
@@ -291,7 +288,7 @@ class FeatureIterator(object):
 
             # show the dockwidget
             # TODO: fix to allow choice of dock location
-            self.iface.addDockWidget(Qt.LeftDockWidgetArea, self.dockwidget)
+            self.iface.addDockWidget(Qt.DockWidgetArea.LeftDockWidgetArea, self.dockwidget)
 
             self.dockwidget.show()
         else:
@@ -334,7 +331,7 @@ class FeatureIterator(object):
         values_list=[]
         field = self.dockwidget.fieldComboBox.currentText()
         if(field!="All"):
-            idx = selectedLayer.dataProvider().fieldNameIndex(field)
+            idx = selectedLayer.fields().indexFromName(field)
             values = selectedLayer.uniqueValues(idx)
             for value in values:
                 values_list.append(str(value))
@@ -354,7 +351,7 @@ class FeatureIterator(object):
         # clear removed features index stack
         self.undoFeatIndex=[]
         # clear removed features layer
-        self.undoLayerName=NULL
+        self.undoLayerName=None
         # reset index counter
         self.itIndex=0
 
@@ -363,7 +360,7 @@ class FeatureIterator(object):
         self.layers = []
         layers_list=[]
         for layer in layers:
-            if layer.type()==QgsMapLayer.VectorLayer:
+            if layer.type()==Qgis.LayerType.Vector:
                 layers_list.append(layer.name())
                 self.layers.append(layer)
         self.dockwidget.comboBox.clear()
@@ -393,7 +390,7 @@ class FeatureIterator(object):
         field = self.dockwidget.fieldComboBox.currentText()
         value = self.dockwidget.valueComboBox.currentText()
         if(field=="All" or value=="" ):
-            return NULL
+            return None
         else:
             if(value=="NULL"):
                 return QgsExpression( u"\""+field+"\" is NULL" )
@@ -403,7 +400,7 @@ class FeatureIterator(object):
     def getCurrentFeatureFromIndex(self, layer):
         iter=[]
         expr = self.getCurrentQueryExpression()
-        if(expr==NULL):
+        if(expr is None):
             iter = layer.getFeatures()
         else:
             iter=layer.getFeatures( QgsFeatureRequest(expr) )
@@ -420,11 +417,11 @@ class FeatureIterator(object):
             if counter == self.itIndex:
                 return feat
             counter+=1	
-        return NULL
+        return None
 
     def getFeatureCountOfGivenQueriedLayer(self, layer):
         expr = self.getCurrentQueryExpression()
-        if(expr==NULL):
+        if(expr is None):
             iter = layer.getFeatures()
         else:
             iter=layer.getFeatures( QgsFeatureRequest(expr) )
@@ -441,7 +438,7 @@ class FeatureIterator(object):
     def centerMapInFeature(self):
         selectedLayerIndex = self.dockwidget.comboBox.currentIndex()
         selectedLayer = self.layers[selectedLayerIndex]
-        if (selectedLayer == NULL):
+        if (selectedLayer is None):
             return 
         if (self.getFeatureCountOfGivenQueriedLayer(selectedLayer) == 0):
             self.iface.mapCanvas().refresh()
@@ -465,7 +462,7 @@ class FeatureIterator(object):
         if(selectedLayerIndex<0):
             return
         selectedLayer = self.layers[selectedLayerIndex]
-        if (selectedLayer == NULL):
+        if (selectedLayer is None):
             return 
         if(self.getFeatureCountOfGivenQueriedLayer(selectedLayer)==0):
             return
@@ -483,7 +480,7 @@ class FeatureIterator(object):
         if(selectedLayerIndex<0):
             return
         selectedLayer = self.layers[selectedLayerIndex]
-        if (selectedLayer == NULL):
+        if (selectedLayer is None):
             return  
         if(self.getFeatureCountOfGivenQueriedLayer(selectedLayer)==0):
             return
@@ -501,7 +498,7 @@ class FeatureIterator(object):
         if(selectedLayerIndex<0):
             return
         selectedLayer = self.layers[selectedLayerIndex]
-        if (selectedLayer == NULL):
+        if (selectedLayer is None):
              return  
         if(self.getFeatureCountOfGivenQueriedLayer(selectedLayer)==0):
             return
@@ -534,7 +531,7 @@ class FeatureIterator(object):
         if(selectedLayerIndex<0):
             return
         selectedLayer = self.layers[selectedLayerIndex]
-        if (selectedLayer == NULL):
+        if (selectedLayer is None):
             return
         # does a check if the deleted feature was from the current selected layer
         # if yes, then puts the deleted layer there
@@ -551,7 +548,7 @@ class FeatureIterator(object):
         self.itIndex=self.undoFeatIndex.pop()
 
         if(len(self.undoFeat)==0):
-            self.undoLayerName=NULL
+            self.undoLayerName=None
         self.centerMapInFeature()
         return
 
@@ -573,5 +570,5 @@ class FeatureIterator(object):
             QMessageBox.information(self.iface.mainWindow(), "Error", 'No features selected.')
             return
         self.memorizedSelectedFeatures = selectedLayer.selectedFeatures()
-        self.iface.messageBar().pushMessage("Info", "Memorized "+(str(len(self.memorizedSelectedFeatures)))+" features from layer "+selectedLayer.name()+".", Qgis.Info, 3)
+        self.iface.messageBar().pushMessage("Info", "Memorized "+(str(len(self.memorizedSelectedFeatures)))+" features from layer "+selectedLayer.name()+".", Qgis.MessageLevel.Info, 3)
         return

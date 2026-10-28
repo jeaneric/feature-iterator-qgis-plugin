@@ -8,9 +8,10 @@
 
 [general]
 name=Feature Iterator
-qgisMinimumVersion=3.0
+qgisMinimumVersion=3.28
+supportsQt6=True
 about=This plugin's purpose is to iterate over a vector layer's features, having the possibility to remove each feature during a step-by-step iteration. One can also define a pair attribute-value that will filter the features to be iterated. During iteration, viewport will be panned to where the feature is, using the same zoom level defined by user.
-version=1.2.0
+version=1.3.0
 author=Centro de Informação Geoespacial do Exército
 email=igeoe@igeoe.pt
 description=Iterate over a vector layer's features with the possibility to remove each of them during a step-by-step iteration.

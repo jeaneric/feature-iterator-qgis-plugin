@@ -1,3 +1,5 @@
+> **Fork notice:** this is an unofficial fork of the original [Feature Iterator](https://gitlab.com/cigeoe/feature-iterator-qgis-plugin) plugin by Centro de Informação Geoespacial do Exército (CIGeoE). I am not the original author, and the fork is not actively maintained. Its only purpose is to make the plugin compatible with **QGIS 4 / Qt6** (it also still targets QGIS 3.28+ / Qt5), following the [QGIS plugin migration guide](https://github.com/qgis/QGIS/wiki/Plugin-migration-to-be-compatible-with-Qt5-and-Qt6).
+
 Feature Iterator is a plugin for QGis. Check it's homepage at http://plugins.qgis.org/plugins/FeatureIterator/
 
 This plugin's purpose is to iterate over a vector layer's features, having the possibility to remove each feature during a step-by-step iteration. One can also define a pair attribute-value that will filter the features to be iterated. During iteration, viewport will be panned to where the feature is, using the same zoom level defined by user.
